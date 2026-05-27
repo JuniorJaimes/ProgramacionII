@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechShield Solutions S.A. - CyberShield Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent-cyber: #fff;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --accent-warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e1b4b, #0f172a);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        header h1 {
+            color: white/**var(--accent-cyber)**/;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            color: var(--accent-cyber);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background-color: var(--accent-cyber);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        button.btn-danger { background-color: var(--accent-danger); }
+        button.btn-success { background-color: var(--accent-success); }
+        button.btn-warning { background-color: var(--accent-warning); }
+
+        .thread-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .thread-row {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid var(--accent-cyber);
+        }
+
+        .thread-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            background-color: #334155;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--accent-cyber), var(--accent-success));
+            height: 100%;
+            width: 0%;
+            transition: width 0.2s ease;
+        }
+
+        .exclusion-tag-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .exclusion-tag {
+            background-color: rgba(14, 165, 233, 0.15);
+            border: 1px solid var(--accent-cyber);
+            color: var(--accent-cyber);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .table-wrapper {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #0f172a;
+            position: sticky;
+            top: 0;
+            color: var(--text-muted);
+        }
+
+        tr:hover {
+            background-color: rgba(255,255,255,0.02);
+        }
+
+        .observer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 640px) {
+            .observer-grid { grid-template-columns: 1fr; }
+        }
+
+        .observer-log {
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-alert-text {
+            color: var(--accent-danger);
+            margin-bottom: 4px;
+        }
+
+        .menu-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            color: #fff;
+        }
+
+        input[type="text"]:focus {
+            outline: 1px solid var(--accent-cyber);
+        }
+
+        .top-incident-item {
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(245, 158, 11, 0.1);
+            border: 1px dashed var(--accent-warning);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .badge-count {
+            background-color: var(--accent-warning);
+            color: #000;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .badge-critical {
+            background-color: var(--accent-danger);
+            color: white;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>CyberShield Solutions S.A.</h1>
+    <p>Práctica 1 - Monitoreo Concurrente  de Incidentes de Ciberseguridad</p>
+</header>
+
+<div class="grid-container">
+
+    <div>
+        <div class="panel">
+            <h2>Control de Estado de Persistencia (Serialización)</h2>
+            <div class="controls-row">
+                <button class="btn-success" onclick="startSimulation()">▶ Iniciar Procesamiento</button>
+                <button class="btn-danger" onclick="stopSimulation()">⏸ Pausar Hilos</button>
+                <button class="btn-warning" onclick="serializeState()">💾 Serializar Estado (respaldo_logs.dat)</button>
+                <button style="background-color: #6366f1;" onclick="deserializeState()">🔄 Cargar Estado Respaldado</button>
+                <button style="background-color: #475569;" onclick="resetAll()">🗑 Limpiar Todo</button>
+            </div>
+            <div id="persistence-status" style="font-size: 0.9rem; color: var(--text-muted);">
+                Estado: Conexión segura establecida con Spring Security.
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Hilos de Procesamiento de Logs</h2>
+            <div class="thread-container">
+                <div class="thread-row">
+                    <div class="thread-info">
+                        <span>Hilo-0: <strong>servidor1.log</strong></span>
+                        <span id="t0-status" style="color: var(--text-muted)">IDLE</span>
+                    </div>
+                    <div class="progress-bar"><div id="t0-progress" class="progress-fill"></div></div>
+                </div>
+                <div class="thread-row">
+                    <div class="thread-info">
+                        <span>Hilo-1: <strong>servidor2.log</strong></span>
+                        <span id="t1-status" style="color: var(--text-muted)">IDLE</span>
+                    </div>
+                    <div class="progress-bar"><div id="t1-progress" class="progress-fill"></div></div>
+                </div>
+                <div class="thread-row">
+                    <div class="thread-info">
+                        <span>Hilo-2: <strong>servidor3.log</strong></span>
+                        <span id="t2-status" style="color: var(--text-muted)">IDLE</span>
+                    </div>
+                    <div class="progress-bar"><div id="t2-progress" class="progress-fill"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>📊 Estructura Centralizada<br><small style="font-size: 0.75rem; color: var(--text-muted)">ConcurrentHashMap&lt;String, Integer&gt;</small></h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Código Evento</th>
+                        <th style="text-align: right;">Frecuencia Global</th>
+                    </tr>
+                    </thead>
+                    <tbody id="map-table-body">
+                    <tr>
+                        <td colspan="2" style="text-align: center; color: var(--text-muted);">Estructura vacía. Inicia la simulación.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="panel">
+            <h2>3. Patrón Observer (Sujeto: MonitorDeIncidentes - Umbral Crítico: 50)</h2>
+            
+                <div>
+                    <strong style="font-size: 0.9rem; color: var(--accent-cyber)">ConsolaAlertaObserver:</strong>
+                    <div class="observer-log" id="console-observer-view"></div>
+                </div>
+
+            <div>
+                <strong style="font-size: 0.9rem; color: var(--accent-danger)">ArchivoAlertaObserver (incidentes_criticos.log):</strong>
+                <div class="observer-log" id="file-observer-view" style="border-color: rgba(239, 68, 68, 0.4);"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>🔍 Interfaz de Consulta Interactiva (Menú)</h2>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display:block; margin-bottom:5px;">Consultar frecuencia de un código:</label>
+                <div class="menu-input-group">
+                    <input type="text" id="search-code-input" placeholder="Ej. ERR_AUTH_FAIL">
+                    <button onclick="queryEventCode()">Consultar</button>
+                </div>
+                <div id="search-result" style="font-weight: bold; font-size: 0.95rem;"></div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display:block; margin-bottom:8px;">🔥 Mostrar Top 5 Incidentes más frecuentes:</label>
+                <div id="top5-container">
+                    <div style="font-size:0.9rem; color: var(--text-muted)">No hay registros procesados aún.</div>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin-bottom: 15px;">
+
+            <div>
+                <button class="btn-success" style="width: 100%;" onclick="generateAuditReport()">📂 Generar reporte de auditoría (reporte_auditoria.txt)</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- SECURE CONNECTIVITY CONFIGURATION ---
+    const MASTER_TOKEN = "CS-SECURE-BOARD-2026-XYZ";
+    const fetchConfig = {
+        headers: {
+            "X-Audit-Token": MASTER_TOKEN,
+            "Content-Type": "application/json"
+        }
+    };
+
+    let intervaloPolling = null;
+    let animationInterval = null;
+    let isRunning = false;
+    let progressCounters = [0, 0, 0];
+
+    // 1. DISPARAR PROCESAMIENTO EN EL BACKEND REAL
+    function startSimulation() {
+        if (isRunning) return;
+
+        fetch('/api/iniciar-monitoreo', {
+            method: 'POST',
+            headers: fetchConfig.headers
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Acceso denegado por Spring Security");
+            return res.json();
+        })
+        .then(data => {
+            isRunning = true;
+            document.getElementById("persistence-status").innerText = "Hilos virtuales de Java leyendo logs activamente...";
+
+            // Encendemos indicadores visuales
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`t${i}-status`).innerText = "RUNNING";
+                document.getElementById(`t${i}-status`).style.color = "var(--accent-success)";
+            }
+
+            // Arrancamos el lazo de consulta en tiempo real cada 300ms (Polling)
+            if(intervaloPolling) clearInterval(intervaloPolling);
+            intervaloPolling = setInterval(actualizarPantallaRealTime, 300);
+
+            // Arrancamos efecto estético fluido en las barras de progreso concorrientes
+            if(animationInterval) clearInterval(animationInterval);
+            animationInterval = setInterval(animarBarrasCosmeticas, 80);
+        })
+        .catch(err => {
+            document.getElementById("persistence-status").innerHTML = `<span style="color:var(--accent-danger)">❌ Bloqueo perimetral: ${err.message}</span>`;
+        });
+    }
+
+    function animarBarrasCosmeticas() {
+        if (!isRunning) return;
+        for (let i = 0; i < 3; i++) {
+            progressCounters[i] += Math.floor(Math.random() * 6) + 2;
+            if (progressCounters[i] > 100) progressCounters[i] = 0;
+            document.getElementById(`t${i}-progress`).style.width = progressCounters[i] + "%";
+        }
+    }
+
+
+// 2. PAUSAR PROCESAMIENTO MULTI-HILO EN JAVA
+    function stopSimulation() {
+        fetch('/api/pausar', { method: 'POST', headers: fetchConfig.headers })
+        .then(() => {
+            isRunning = false;
+            clearInterval(intervaloPolling);
+            clearInterval(animationInterval);
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`t${i}-status`).innerText = "PAUSED";
+                document.getElementById(`t${i}-status`).style.color = "var(--accent-warning)";
+            }
+            document.getElementById("persistence-status").innerText = "Monitoreo en pausa. Hilos retenidos en backend.";
+
+            // 🔥 SOLUCIÓN: Forzamos un último refresco para actualizar la tabla con el remanente real de la RAM
+            actualizarPantallaRealTime();
+        });
+    }c4
+    // 3. SERIALIZAR ESTADO DE VERDAD (A DISCO MEDIANTE JAVA)
+    function serializeState() {
+        fetch('/api/serializar', { method: 'POST', headers: fetchConfig.headers })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("persistence-status").innerHTML =
+                `<span style="color: var(--accent-success)">💾 Estado guardado físicamente en Java (respaldo_logs.dat).</span>`;
+        });
+    }
+
+    // 4. DESERIALIZAR ESTADO DE VERDAD (DESDE EL ARCHIVO BINARIO DE JAVA)
+    function deserializeState() {
+        fetch('/api/cargar', { method: 'POST', headers: fetchConfig.headers })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("persistence-status").innerHTML =
+                `<span style="color: #6366f1">🔄 Mapa e inclusiones restauradas desde 'respaldo_logs.dat'.</span>`;
+
+            // Asegura que pinte exactamente el valor recuperado
+            actualizarPantallaRealTime();
+        });
+    }
+
+    // 5. REINICIAR EL ENTORNO DE JAVA
+    function resetAll() {
+        fetch('/api/limpiar', { method: 'POST', headers: fetchConfig.headers })
+        .then(() => {
+            isRunning = false;
+            clearInterval(intervaloPolling);
+            clearInterval(animationInterval);
+            progressCounters = [0,0,0];
+            document.getElementById("console-observer-view").innerHTML = "";
+            document.getElementById("file-observer-view").innerHTML = "";
+            document.getElementById("search-result").innerText = "";
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`t${i}-progress`).style.width = "0%";
+                document.getElementById(`t${i}-status`).innerText = "IDLE";
+                document.getElementById(`t${i}-status`).style.color = "var(--text-muted)";
+            }
+            document.getElementById("map-table-body").innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--text-muted);">Estructura vacía.</td></tr>`;
+            document.getElementById("top5-container").innerHTML = `<div style="font-size:0.9rem; color: var(--text-muted)">No hay registros procesados aún.</div>`;
+            document.getElementById("persistence-status").innerText = "Estructura ConcurrentHashMap limpia en Java.";
+        });
+    }
+
+    // 6. ADQUISICIÓN DE TELEMETRÍA DINÁMICA (CONCURRENTHASHMAP Y OBSERVADORES)
+    function actualizarPantallaRealTime() {
+        fetch('/api/metricas-vuelo', { method: 'GET', headers: fetchConfig.headers })
+        .then(res => {
+            if (!res.ok) throw new Error("Sesión desautorizada");
+            return res.json();
+        })
+        .then(data => {
+            // Sincronizamos tabla de frecuencias centralizada desde Java
+            const tbody = document.getElementById("map-table-body");
+            tbody.innerHTML = "";
+
+            let mapaJava = data.frecuencias || {};
+            let llaves = Object.keys(mapaJava);
+
+            if (llaves.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--text-muted);">Estructura vacía.</td></tr>`;
+            } else {
+                llaves.forEach(code => {
+                    const count = mapaJava[code];
+                    const tr = document.createElement("tr");
+                    let warningBadge = count >= 50 ? `<span class="badge-count badge-critical">${count}</span>` : count;
+                    tr.innerHTML = `
+                        <td><code>${code}</code></td>
+                        <td style="text-align: right; font-weight: bold;">${warningBadge}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Sincronizamos las ráfagas emitidas por el Patrón Observer real
+            if (data.alertas && data.alertas.length > 0) {
+                const consoleBox = document.getElementById("console-observer-view");
+                const fileBox = document.getElementById("file-observer-view");
+                const timestamp = new Date().toLocaleTimeString();
+
+                // Inyectamos las strings generadas por tus observadores en Java
+                consoleBox.innerHTML = data.alertas.map(a => `<div class="log-alert-text">[${timestamp}] ${a}</div>`).join('');
+                fileBox.innerHTML = data.alertas.map(a => `<div style="color: #cbd5e1;">[${timestamp}] APPEND -> ${a}</div>`).join('');
+
+                consoleBox.scrollTop = consoleBox.scrollHeight;
+                fileBox.scrollTop = fileBox.scrollHeight;
+            }
+
+            // Calculamos dinámicamente el Top 5 en el cliente usando los datos vivos del backend
+            calcularTop5Dinamico(mapaJava);
+        })
+        .catch(err => console.error("Fallo de comunicación perimetral:", err));
+    }
+
+    function calcularTop5Dinamico(frecuencias) {
+        const container = document.getElementById("top5-container");
+        container.innerHTML = "";
+
+        let ordenados = Object.entries(frecuencias)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5);
+
+        if (ordenados.length === 0) {
+            container.innerHTML = `<div style="font-size:0.9rem; color: var(--text-muted)">No hay registros suficientes.</div>`;
+            return;
+        }
+
+        ordenados.forEach(([code, count], index) => {
+            const item = document.createElement("div");
+            item.className = "top-incident-item";
+            item.innerHTML = `
+                <span><strong>#${index + 1}</strong> <code>${code}</code></span>
+                <span class="badge-count">${count} ops</span>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    // 7. MENÚ: CONSULTAR FRECUENCIA DE UN CÓDIGO
+    function queryEventCode() {
+        const codeInput = document.getElementById("search-code-input").value.trim().toUpperCase();
+        if (!codeInput) return;
+
+        fetch(`/api/consultar?codigo=${codeInput}`, { method: 'GET', headers: fetchConfig.headers })
+        .then(res => res.json())
+        .then(data => {
+            const box = document.getElementById("search-result");
+            if (data.status === 'success' || data.frecuencia !== undefined) {
+                let count = data.frecuencia !== undefined ? data.frecuencia : data.count;
+                box.innerHTML = `Resultado: Código <code>${data.codigo || codeInput}</code> -> Ocurrencias: <span style="color: var(--accent-warning)">${count}</span>`;
+            } else {
+                box.innerHTML = `<span style="color: var(--accent-cyber)">El código está excluido o no registra impactos.</span>`;
+            }
+        });
+    }
+
+    // 8. MENÚ: GENERAR REPORTE ALFABÉTICO (A-Z) DESDE EL CLIENTE CON INFORMACIÓN REAL DE JAVA
+    function generateAuditReport() {
+        fetch('/api/metricas-vuelo', { method: 'GET', headers: fetchConfig.headers })
+        .then(res => res.json())
+        .then(data => {
+            let mapaJava = data.frecuencias || {};
+            let llavesOrdenadas = Object.keys(mapaJava).sort();
+
+            if (llavesOrdenadas.length === 0) {
+                alert("No hay registros en el servidor Java para estructurar la auditoría.");
+                return;
+            }
+
+            let reportContent = "========================================\n";
+            reportContent += "      REPORTE DE AUDITORÍA DE LOGS      \n";
+            reportContent += "        TechShield Solutions S.A.       \n";
+            reportContent += "========================================\n\n";
+
+            llavesOrdenadas.forEach(key => {
+                reportContent += `${key}: ${mapaJava[key]}\n`;
+            });
+
+            reportContent += "\n========================================\n";
+            reportContent += `Generado de forma segura el: ${new Date().toLocaleString()}\n`;
+
+            const blob = new Blob([reportContent], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "reporte_auditoria.txt";
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+    }
+    window.addEventListener("DOMContentLoaded", () => {
+        console.log("[WEB] Inicializando consulta de telemetría automática...");
+        actualizarPantallaRealTime(); // Ejecuta una llamada instantánea para pintar lo que el @PostConstruct cargó en la RAM
+    });
+</script>
+</body>
+</html>
